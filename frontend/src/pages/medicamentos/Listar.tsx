@@ -1,11 +1,13 @@
+import { API_URL } from '../../api'
 import { useState, useEffect } from 'react'
+import type { Medicamento } from '../../types'
 
 function MedicamentosListar() {
-    const [medicamentos, setMedicamentos] = useState([])
-    const [editando, setEditando] = useState(null)
+    const [medicamentos, setMedicamentos] = useState<Medicamento[]>([])
+    const [editando, setEditando] = useState<Medicamento | null>(null)
 
     useEffect(() => {
-        fetch('http://localhost:3000/medicamentos')
+        fetch(`${API_URL}/medicamentos`)
             .then((res) => res.json())
             .then((data) => {
                 setMedicamentos(data)
@@ -13,7 +15,7 @@ function MedicamentosListar() {
     }, [])
 
     function excluir(id: number) {
-        fetch(`http://localhost:3000/medicamentos/${id}`, {
+        fetch(`${API_URL}/medicamentos/${id}`, {
             method: 'DELETE',
         }).then((res) => {
             if (!res.ok) {
@@ -26,7 +28,8 @@ function MedicamentosListar() {
     }
 
     function salvar() {
-        fetch(`http://localhost:3000/medicamentos/${editando.id}`, {
+        if (!editando) return
+        fetch(`${API_URL}/medicamentos/${editando.id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(editando),
@@ -34,7 +37,7 @@ function MedicamentosListar() {
             .then((res) => res.json())
             .then((atualizado) => {
                 setMedicamentos(
-                    medicamentos.map((m: any) =>
+                    medicamentos.map((m) =>
                         m.id === atualizado.id ? atualizado : m
                     )
                 )
@@ -53,7 +56,7 @@ function MedicamentosListar() {
                     </h2>
                     <input
                         className="border rounded p-2 mr-2"
-                        value={editando.nome}
+                        value={editando.nome ?? ''}
                         onChange={(e) =>
                             setEditando({ ...editando, nome: e.target.value })
                         }
@@ -61,7 +64,7 @@ function MedicamentosListar() {
                     />
                     <input
                         className="border rounded p-2 mr-2"
-                        value={editando.dosagem}
+                        value={editando.dosagem ?? ''}
                         onChange={(e) =>
                             setEditando({
                                 ...editando,
@@ -72,7 +75,7 @@ function MedicamentosListar() {
                     />
                     <input
                         className="border rounded p-2 mr-2"
-                        value={editando.tipo}
+                        value={editando.tipo ?? ''}
                         onChange={(e) =>
                             setEditando({ ...editando, tipo: e.target.value })
                         }

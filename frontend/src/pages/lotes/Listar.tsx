@@ -1,11 +1,14 @@
+import { formatDate, toInputDate } from '../../dates'
+import { API_URL } from '../../api'
 import { useState, useEffect } from 'react'
+import type { Lote } from '../../types'
 
 function LotesListar() {
-    const [lotes, setLotes] = useState([])
-    const [editando, setEditando] = useState(null)
+    const [lotes, setLotes] = useState<Lote[]>([])
+    const [editando, setEditando] = useState<Lote | null>(null)
 
     useEffect(() => {
-        fetch('http://localhost:3000/lotes')
+        fetch(`${API_URL}/lotes`)
             .then((res) => res.json())
             .then((data) => {
                 setLotes(data)
@@ -13,7 +16,7 @@ function LotesListar() {
     }, [])
 
     function excluir(id: number) {
-        fetch(`http://localhost:3000/lotes/${id}`, {
+        fetch(`${API_URL}/lotes/${id}`, {
             method: 'DELETE',
         }).then((res) => {
             if (!res.ok) {
@@ -26,7 +29,8 @@ function LotesListar() {
     }
 
     function salvar() {
-        fetch(`http://localhost:3000/lotes/${editando.id}`, {
+        if (!editando) return
+        fetch(`${API_URL}/lotes/${editando.id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(editando),
@@ -34,7 +38,7 @@ function LotesListar() {
             .then((res) => res.json())
             .then((atualizado) => {
                 setLotes(
-                    lotes.map((l: any) =>
+                    lotes.map((l) =>
                         l.id === atualizado.id ? atualizado : l
                     )
                 )
@@ -55,7 +59,7 @@ function LotesListar() {
                             </label>
                             <input
                                 type="text"
-                                value={editando.numero_lote}
+                                value={editando.numero_lote ?? ''}
                                 onChange={(e) =>
                                     setEditando({
                                         ...editando,
@@ -72,14 +76,12 @@ function LotesListar() {
                             <input
                                 type="date"
                                 value={
-                                    new Date(editando.data_validade)
-                                        .toISOString()
-                                        .split('T')[0]
+                                    toInputDate(editando.data_validade)
                                 }
                                 onChange={(e) =>
                                     setEditando({
                                         ...editando,
-                                        data_validade: new Date(e.target.value),
+                                        data_validade: e.target.value,
                                     })
                                 }
                                 className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
@@ -91,7 +93,7 @@ function LotesListar() {
                             </label>
                             <input
                                 type="number"
-                                value={editando.quantidade}
+                                value={editando.quantidade ?? ''}
                                 onChange={(e) =>
                                     setEditando({
                                         ...editando,
@@ -108,16 +110,12 @@ function LotesListar() {
                             <input
                                 type="date"
                                 value={
-                                    new Date(editando.data_recebimento)
-                                        .toISOString()
-                                        .split('T')[0]
+                                    toInputDate(editando.data_recebimento)
                                 }
                                 onChange={(e) =>
                                     setEditando({
                                         ...editando,
-                                        data_recebimento: new Date(
-                                            e.target.value
-                                        ),
+                                        data_recebimento: e.target.value,
                                     })
                                 }
                                 className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
@@ -129,7 +127,7 @@ function LotesListar() {
                             </label>
                             <input
                                 type="number"
-                                value={editando.medicamento_id}
+                                value={editando.medicamento_id ?? ''}
                                 onChange={(e) =>
                                     setEditando({
                                         ...editando,
@@ -186,17 +184,13 @@ function LotesListar() {
                                 {lote.numero_lote}
                             </td>
                             <td className="py-2 px-4 border-b text-center">
-                                {new Date(
-                                    lote.data_validade
-                                ).toLocaleDateString()}
+                                {formatDate(lote.data_validade)}
                             </td>
                             <td className="py-2 px-4 border-b text-center">
                                 {lote.quantidade}
                             </td>
                             <td className="py-2 px-4 border-b text-center">
-                                {new Date(
-                                    lote.data_recebimento
-                                ).toLocaleDateString()}
+                                {formatDate(lote.data_recebimento)}
                             </td>
                             <td className="py-2 px-4 border-b text-center">
                                 {lote.medicamento?.nome || 'N/A'}
