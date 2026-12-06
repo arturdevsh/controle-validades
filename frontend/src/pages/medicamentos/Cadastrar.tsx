@@ -1,3 +1,4 @@
+import { API_URL } from '../../api'
 import { useState } from 'react'
 
 function MedicamentosCadastrar() {
@@ -9,7 +10,7 @@ function MedicamentosCadastrar() {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
         // Lógica para cadastrar o medicamento
-        fetch('http://localhost:3000/medicamentos', {
+        fetch(`${API_URL}/medicamentos`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

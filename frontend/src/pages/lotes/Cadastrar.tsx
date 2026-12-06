@@ -1,3 +1,5 @@
+import { API_URL } from '../../api'
+import type { Medicamento } from '../../types'
 import { useState, useEffect } from 'react'
 
 function LotesCadastrar() {
@@ -6,11 +8,11 @@ function LotesCadastrar() {
     const [quantidade, setQuantidade] = useState('')
     const [data_recebimento, setData_recebimento] = useState('')
     const [medicamento_id, setMedicamento_id] = useState('')
-    const [medicamentos, setMedicamentos] = useState([])
+    const [medicamentos, setMedicamentos] = useState<Medicamento[]>([])
 
     // Carregar medicamentos para o select
     useEffect(() => {
-        fetch('http://localhost:3000/medicamentos')
+        fetch(`${API_URL}/medicamentos`)
             .then((res) => res.json())
             .then((data) => {
                 setMedicamentos(data)
@@ -33,7 +35,7 @@ function LotesCadastrar() {
         }
 
         // Lógica para cadastrar o lote
-        fetch('http://localhost:3000/lotes', {
+        fetch(`${API_URL}/lotes`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -138,7 +140,7 @@ function LotesCadastrar() {
                         className="shadow border rounded py-2 px-3 text-gray-700"
                     >
                         <option value="">Selecione um medicamento</option>
-                        {medicamentos.map((med: any) => (
+                        {medicamentos.map((med) => (
                             <option key={med.id} value={med.id}>
                                 {med.nome}
                             </option>
