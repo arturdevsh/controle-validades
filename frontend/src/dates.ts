@@ -18,3 +18,11 @@ export function diasAteVencer(value: string | null | undefined): number | null {
     const hojeUtc = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())
     return Math.round((new Date(value).getTime() - hojeUtc) / 86_400_000)
 }
+
+// Data de hoje no fuso do navegador, no formato do <input type="date"> (yyyy-mm-dd)
+export function hojeISO(): string {
+    const d = new Date()
+    const mm = String(d.getMonth() + 1).padStart(2, '0')
+    const dd = String(d.getDate()).padStart(2, '0')
+    return `${d.getFullYear()}-${mm}-${dd}`
+}

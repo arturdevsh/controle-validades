@@ -1,4 +1,6 @@
-import { API_URL } from '../../api'
+import { api, mensagemDeErro } from '../../api'
+import Aviso from '../../Aviso'
+import { hojeISO } from '../../dates'
 import type { Medicamento } from '../../types'
 import { useState, useEffect } from 'react'
 
@@ -9,63 +11,59 @@ function LotesCadastrar() {
     const [data_recebimento, setData_recebimento] = useState('')
     const [medicamento_id, setMedicamento_id] = useState('')
     const [medicamentos, setMedicamentos] = useState<Medicamento[]>([])
+    const [erro, setErro] = useState<string | null>(null)
+    const [sucesso, setSucesso] = useState<string | null>(null)
 
     // Carregar medicamentos para o select
     useEffect(() => {
-        fetch(`${API_URL}/medicamentos`)
-            .then((res) => res.json())
-            .then((data) => {
-                setMedicamentos(data)
-            })
+        api<Medicamento[]>('/medicamentos')
+            .then(setMedicamentos)
+            .catch((e) => setErro(mensagemDeErro(e)))
     }, [])
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-        if (new Date(data_recebimento) > new Date()) {
-            alert('A data de recebimento não pode ser maior que hoje.')
-            return
-        } else if (new Date(data_validade) < new Date()) {
-            alert('A data de validade não pode ser menor que hoje.')
-            return
-        } else if (new Date(data_validade) < new Date(data_recebimento)) {
-            alert(
-                'A data de validade não pode ser menor que a data de recebimento.'
-            )
-            return
+        setErro(null)
+        setSucesso(null)
+
+        // Os inputs de data devolvem "yyyy-mm-dd". Comparar essas strings com a data de
+        // hoje no mesmo formato evita o bug de fuso: new Date('2026-12-07') é meia-noite
+        // UTC, que no Brasil ainda é dia 06 às 21h.
+        const hoje = hojeISO()
+        if (data_recebimento > hoje) {
+            return setErro('A data de recebimento não pode ser maior que hoje.')
+        }
+        if (data_validade < data_recebimento) {
+            return setErro('A data de validade não pode ser menor que a data de recebimento.')
         }
 
-        // Lógica para cadastrar o lote
-        fetch(`${API_URL}/lotes`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                numero_lote: numero,
-                data_validade,
-                quantidade: Number(quantidade),
-                data_recebimento,
-                medicamento_id: Number(medicamento_id),
-            }),
-        })
-            .then((res) => res.json())
-            .then((data) => {
-                console.log('Lote cadastrado:', data)
-                // Limpar o formulário após o cadastro
-                setNumero('')
-                setData_validade('')
-                setQuantidade('')
-                setData_recebimento('')
-                setMedicamento_id('')
+        try {
+            await api('/lotes', {
+                method: 'POST',
+                body: JSON.stringify({
+                    numero_lote: numero,
+                    data_validade,
+                    quantidade: Number(quantidade),
+                    data_recebimento,
+                    medicamento_id: Number(medicamento_id),
+                }),
             })
-            .catch((error) => {
-                console.error('Erro ao cadastrar lote:', error)
-            })
+            setSucesso(`Lote ${numero} cadastrado.`)
+            setNumero('')
+            setData_validade('')
+            setQuantidade('')
+            setData_recebimento('')
+            setMedicamento_id('')
+        } catch (e) {
+            setErro(mensagemDeErro(e))
+        }
     }
 
     return (
         <div className="min-h-screen bg-gray-100 p-8">
             <h1 className="text-3xl font-bold mb-8">Cadastrar Lote</h1>
+            <Aviso tipo="erro" texto={erro} />
+            <Aviso tipo="sucesso" texto={sucesso} />
             <form onSubmit={handleSubmit}>
                 <div className="mb-4">
                     <label
@@ -132,9 +130,10 @@ function LotesCadastrar() {
                         className="block text-gray-700 text-sm font-bold mb-2"
                         htmlFor="medicamento_id"
                     >
-                        ID do Medicamento
+                        Medicamento
                     </label>
                     <select
+                        id="medicamento_id"
                         value={medicamento_id}
                         onChange={(e) => setMedicamento_id(e.target.value)}
                         className="shadow border rounded py-2 px-3 text-gray-700"

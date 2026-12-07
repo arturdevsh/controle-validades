@@ -1,4 +1,11 @@
 // Tipos que espelham o que a API devolve (ver backend/prisma/schema.prisma)
+export interface Laboratorio {
+    id: number
+    nome: string | null
+    cnpj: string | null
+    representante: string | null
+}
+
 export interface Medicamento {
     id: number
     nome: string | null

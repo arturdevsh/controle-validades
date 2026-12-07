@@ -1,44 +1,53 @@
-import { API_URL } from '../../api'
-import { useState } from 'react'
+import { api, mensagemDeErro } from '../../api'
+import Aviso from '../../Aviso'
+import type { Laboratorio } from '../../types'
+import { useEffect, useState } from 'react'
 
 function MedicamentosCadastrar() {
     const [nome, setNome] = useState('')
     const [dosagem, setDosagem] = useState('')
     const [tipo, setTipo] = useState('')
     const [laboratorio_id, setLaboratorio_id] = useState('')
+    const [laboratorios, setLaboratorios] = useState<Laboratorio[]>([])
+    const [erro, setErro] = useState<string | null>(null)
+    const [sucesso, setSucesso] = useState<string | null>(null)
 
-    const handleSubmit = (e: React.FormEvent) => {
+    // Antes o laboratório era um campo de texto onde era preciso digitar o ID
+    useEffect(() => {
+        api<Laboratorio[]>('/laboratorios')
+            .then(setLaboratorios)
+            .catch((e) => setErro(mensagemDeErro(e)))
+    }, [])
+
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
-        // Lógica para cadastrar o medicamento
-        fetch(`${API_URL}/medicamentos`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                nome,
-                dosagem,
-                tipo,
-                laboratorio_id: Number(laboratorio_id),
-            }),
-        })
-            .then((res) => res.json())
-            .then((data) => {
-                console.log('Medicamento cadastrado:', data)
-                // Limpar o formulário após o cadastro
-                setNome('')
-                setDosagem('')
-                setTipo('')
-                setLaboratorio_id('')
+        setErro(null)
+        setSucesso(null)
+        try {
+            await api('/medicamentos', {
+                method: 'POST',
+                body: JSON.stringify({
+                    nome,
+                    dosagem,
+                    tipo,
+                    laboratorio_id: laboratorio_id ? Number(laboratorio_id) : null,
+                }),
             })
-            .catch((error) => {
-                console.error('Erro ao cadastrar medicamento:', error)
-            })
+            setSucesso(`${nome} cadastrado.`)
+            setNome('')
+            setDosagem('')
+            setTipo('')
+            setLaboratorio_id('')
+        } catch (e) {
+            setErro(mensagemDeErro(e))
+        }
     }
 
     return (
         <div className="min-h-screen bg-gray-100 p-8">
             <h1 className="text-3xl font-bold mb-8">Cadastrar Medicamento</h1>
+            <Aviso tipo="erro" texto={erro} />
+            <Aviso tipo="sucesso" texto={sucesso} />
             <form onSubmit={handleSubmit}>
                 <div className="mb-4">
                     <label
@@ -92,13 +101,19 @@ function MedicamentosCadastrar() {
                     >
                         Laboratório
                     </label>
-                    <input
+                    <select
                         id="laboratorio_id"
-                        type="text"
                         value={laboratorio_id}
                         onChange={(e) => setLaboratorio_id(e.target.value)}
-                        className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                    />
+                        className="shadow border rounded w-full py-2 px-3 text-gray-700"
+                    >
+                        <option value="">Nenhum</option>
+                        {laboratorios.map((lab) => (
+                            <option key={lab.id} value={lab.id}>
+                                {lab.nome}
+                            </option>
+                        ))}
+                    </select>
                 </div>
                 <button
                     type="submit"

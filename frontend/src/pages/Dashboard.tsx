@@ -1,6 +1,7 @@
 import { formatDate, diasAteVencer } from '../dates'
-import type { Lote } from '../types'
-import { API_URL } from '../api'
+import type { Lote, Medicamento } from '../types'
+import { api, mensagemDeErro } from '../api'
+import Aviso from '../Aviso'
 import { useState, useEffect } from 'react'
 
 function Card({ title, count }: { title: string; count: number }) {
@@ -13,35 +14,33 @@ function Card({ title, count }: { title: string; count: number }) {
 }
 
 function Dashboard() {
-    const [medicamentos, setMedicamentos] = useState([])
-    const [lotes, setLotes] = useState([])
+    const [totais, setTotais] = useState({ medicamentos: 0, lotes: 0 })
     const [alertas, setAlertas] = useState<Lote[]>([])
+    const [erro, setErro] = useState<string | null>(null)
 
+    // Antes, se a API respondesse com erro, o estado virava { erro: ... } em vez de uma
+    // lista, e o .map() quebrava a tela inteira (página em branco).
     useEffect(() => {
-        fetch(`${API_URL}/medicamentos`)
-            .then((res) => res.json())
-            .then((data) => setMedicamentos(data))
-    }, [])
-
-    useEffect(() => {
-        fetch(`${API_URL}/lotes`)
-            .then((res) => res.json())
-            .then((data) => setLotes(data))
-    }, [])
-
-    useEffect(() => {
-        fetch(`${API_URL}/lotes/alerta`)
-            .then((res) => res.json())
-            .then((data) => setAlertas(data))
+        Promise.all([
+            api<Medicamento[]>('/medicamentos'),
+            api<Lote[]>('/lotes'),
+            api<Lote[]>('/lotes/alerta'),
+        ])
+            .then(([m, l, a]) => {
+                setTotais({ medicamentos: m.length, lotes: l.length })
+                setAlertas(a)
+            })
+            .catch((e) => setErro(mensagemDeErro(e)))
     }, [])
 
     return (
         <div className="min-h-screen bg-gray-100 p-8">
             <h1 className="text-3xl font-bold mb-8">Dashboard</h1>
+            <Aviso tipo="erro" texto={erro} />
 
             <div className="card-container grid grid-cols-3 gap-4 mb-8">
-                <Card title="Medicamentos" count={medicamentos.length} />
-                <Card title="Lotes" count={lotes.length} />
+                <Card title="Medicamentos" count={totais.medicamentos} />
+                <Card title="Lotes" count={totais.lotes} />
                 <Card title="Alertas" count={alertas.length} />
             </div>
 
