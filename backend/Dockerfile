@@ -5,7 +5,8 @@ WORKDIR /app
 # de dependências em cache quando só o código muda.
 COPY package*.json prisma.config.ts ./
 COPY prisma ./prisma
-RUN npm ci
+# --omit=dev: a imagem de produção não leva vitest, typescript etc.
+RUN npm ci --omit=dev
 
 COPY . .
 

@@ -2,6 +2,7 @@ import { Router, Request, Response, NextFunction } from 'express'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import { prisma } from './db'
+import { criarContaDemo } from './demo'
 import { HttpError, requireString } from './http'
 
 // Em produção o segredo vem do ambiente. Sem ele a API nem sobe (ver server.ts).
@@ -91,4 +92,10 @@ authRouter.get('/me', autenticar, async (req, res) => {
     const usuario = await prisma.usuario.findUnique({ where: { id: usuarioId(req) } })
     if (!usuario) throw new HttpError(401, 'Usuário não existe mais')
     res.json(publico(usuario))
+})
+
+// Botão "Ver demonstração" na tela de login: entra sem cadastro, numa conta com dados de exemplo
+authRouter.post('/demo', async (_req, res) => {
+    const usuario = await criarContaDemo()
+    res.status(201).json({ token: gerarToken(usuario.id), usuario: publico(usuario) })
 })
