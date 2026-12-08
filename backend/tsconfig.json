@@ -8,5 +8,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["*.ts", "routes/**/*.ts"]
+  "include": ["*.ts", "routes/**/*.ts", "tests/**/*.ts"]
 }

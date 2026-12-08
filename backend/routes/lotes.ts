@@ -1,11 +1,25 @@
 import { Router } from 'express'
 import { prisma } from '../db'
+import { usuarioId } from '../auth'
 import { found, HttpError, optionalInt, parseDate, parseId, requireString } from '../http'
 
 const router = Router()
 const DIA_MS = 24 * 60 * 60 * 1000
 
-function lerDados(body: Record<string, unknown>) {
+// O lote não tem dono direto: ele pertence ao usuário dono do medicamento
+const doUsuarioWhere = (usuario_id: number) => ({ medicamento: { usuario_id } })
+
+async function doUsuario(id: number, usuario_id: number) {
+    return found(
+        await prisma.lote.findFirst({
+            where: { id, ...doUsuarioWhere(usuario_id) },
+            include: { medicamento: true },
+        }),
+        'Lote',
+    )
+}
+
+async function lerDados(body: Record<string, unknown>, usuario_id: number) {
     const data_validade = parseDate(body.data_validade, 'Data de validade')
     const data_recebimento = parseDate(body.data_recebimento, 'Data de recebimento')
     if (data_validade < data_recebimento) {
@@ -13,6 +27,8 @@ function lerDados(body: Record<string, unknown>) {
     }
     const medicamento_id = optionalInt(body.medicamento_id, 'Medicamento')
     if (!medicamento_id) throw new HttpError(400, 'Medicamento é obrigatório')
+    const med = await prisma.medicamento.findFirst({ where: { id: medicamento_id, usuario_id } })
+    if (!med) throw new HttpError(400, 'Medicamento não encontrado')
     return {
         numero_lote: requireString(body.numero_lote, 'Número do lote'),
         quantidade: optionalInt(body.quantidade, 'Quantidade') ?? 0,
@@ -22,8 +38,9 @@ function lerDados(body: Record<string, unknown>) {
     }
 }
 
-router.get('/', async (_req, res) => {
+router.get('/', async (req, res) => {
     const lotes = await prisma.lote.findMany({
+        where: doUsuarioWhere(usuarioId(req)),
         include: { medicamento: true },
         orderBy: { data_validade: 'asc' },
     })
@@ -43,6 +60,7 @@ router.get('/alerta', async (req, res) => {
         where: {
             data_validade: { lte: limite },
             quantidade: { gt: 0 }, // lote zerado não precisa de alerta
+            ...doUsuarioWhere(usuarioId(req)),
         },
         include: { medicamento: true },
         orderBy: { data_validade: 'asc' },
@@ -51,29 +69,27 @@ router.get('/alerta', async (req, res) => {
 })
 
 router.post('/', async (req, res) => {
-    const lote = await prisma.lote.create({ data: lerDados(req.body) })
+    const lote = await prisma.lote.create({ data: await lerDados(req.body, usuarioId(req)) })
     res.status(201).json(lote)
 })
 
 router.get('/:id', async (req, res) => {
-    const lote = await prisma.lote.findUnique({
-        where: { id: parseId(req.params.id) },
-        include: { medicamento: true },
-    })
-    res.json(found(lote, 'Lote'))
+    res.json(await doUsuario(parseId(req.params.id), usuarioId(req)))
 })
 
 router.put('/:id', async (req, res) => {
+    const usuario_id = usuarioId(req)
+    const { id } = await doUsuario(parseId(req.params.id), usuario_id)
     const lote = await prisma.lote.update({
-        where: { id: parseId(req.params.id) },
-        data: lerDados(req.body),
+        where: { id },
+        data: await lerDados(req.body, usuario_id),
         include: { medicamento: true },
     })
     res.json(lote)
 })
 
 router.delete('/:id', async (req, res) => {
-    const id = parseId(req.params.id)
+    const { id } = await doUsuario(parseId(req.params.id), usuarioId(req))
     // Remove os alertas do lote junto, numa transação (senão a FK bloqueia o delete)
     await prisma.$transaction([
         prisma.alerta.deleteMany({ where: { lote_id: id } }),

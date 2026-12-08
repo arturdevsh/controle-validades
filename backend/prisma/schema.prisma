@@ -21,7 +21,9 @@ model laboratorio {
   nome          String?       @db.VarChar(100)
   cnpj          String?       @db.VarChar(20)
   representante String?       @db.VarChar(100)
+  usuario_id    Int?
   medicamento   medicamento[]
+  usuario       usuario?      @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
 }
 
 model lote {
@@ -41,6 +43,19 @@ model medicamento {
   dosagem        String?      @db.VarChar(50)
   tipo           String?      @db.VarChar(50)
   laboratorio_id Int?
+  usuario_id     Int?
   lote           lote[]
   laboratorio    laboratorio? @relation(fields: [laboratorio_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuario        usuario?     @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+}
+
+// Cada usuário só enxerga os próprios laboratórios e medicamentos (e, por eles, os lotes)
+model usuario {
+  id           Int           @id @default(autoincrement())
+  nome         String        @db.VarChar(100)
+  email        String        @unique @db.VarChar(255)
+  senha_hash   String        @db.VarChar(100)
+  criado_em    DateTime      @default(now())
+  laboratorio  laboratorio[]
+  medicamento  medicamento[]
 }

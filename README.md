@@ -3,6 +3,8 @@
 Sistema para farmácias e estoques acompanharem medicamentos **por lote** e verem, num painel, o que já venceu ou vai vencer nos próximos 30 dias.
 
 ## Funcionalidades
+- Conta de usuário com login (JWT); cada usuário vê só os próprios dados
+- Cadastro de laboratórios
 - Cadastro de medicamentos (nome, dosagem, tipo, laboratório)
 - Cadastro de lotes (número, quantidade, recebimento, validade)
 - Dashboard com lotes **vencidos** (em vermelho) e **vencendo em até 30 dias**
@@ -12,12 +14,14 @@ Sistema para farmácias e estoques acompanharem medicamentos **por lote** e vere
 | Camada | Tecnologias |
 |---|---|
 | Front | React 19, TypeScript, Vite, Tailwind CSS, React Router |
-| API | Node.js, Express 5, TypeScript (tsx) |
+| API | Node.js, Express 5, TypeScript (tsx), JWT + bcrypt |
 | Banco | PostgreSQL + Prisma ORM 7 |
+| Qualidade | Vitest + Supertest, ESLint, GitHub Actions, Docker |
 
 ## Modelo de dados
 ```
-laboratorio 1───N medicamento 1───N lote 1───N alerta
+usuario 1───N laboratorio 1───N medicamento 1───N lote
+usuario 1───N medicamento
 ```
 
 ## Rodando com Docker (recomendado)
@@ -40,7 +44,7 @@ sobrevivem a um `docker compose down`; para apagar tudo, use `docker compose dow
 ```bash
 # API
 cd backend
-cp .env.example .env      # preencha DATABASE_URL
+cp .env.example .env      # preencha DATABASE_URL e JWT_SECRET
 npm install               # também gera o Prisma Client
 npm run db:deploy         # cria as tabelas (aplica as migrations)
 npm run dev               # http://localhost:3000
@@ -52,6 +56,20 @@ npm install
 npm run dev               # http://localhost:5173
 ```
 
+## Testes
+
+A API tem testes de integração: cada teste faz requisições HTTP de verdade (Supertest)
+contra um banco Postgres separado (`controle_validades_test`), que é zerado entre os testes.
+
+```bash
+docker compose up -d db   # só o banco
+cd backend
+npm test                  # ou npm run test:watch enquanto programa
+```
+
+O GitHub Actions (`.github/workflows/ci.yml`) roda os testes, o lint e o build do front
+e dos Dockerfiles em todo push e pull request.
+
 ## Banco e migrations
 O schema fica em `backend/prisma/schema.prisma` e cada mudança vira uma migration em
 `backend/prisma/migrations`. Para alterar o banco: edite o schema e rode `npm run db:migrate`.
@@ -60,16 +78,21 @@ Se o seu banco local foi criado com o antigo `db:push`, marque a migration inici
 aplicada uma única vez: `npx prisma migrate resolve --applied 20261207041942_init`.
 
 ## Endpoints
+Fora `/auth/registrar` e `/auth/login`, todas as rotas exigem o header
+`Authorization: Bearer <token>` e só enxergam os dados do usuário do token.
+
 | Método | Rota | Descrição |
 |---|---|---|
+| POST | `/auth/registrar` | Cria conta (nome, email, senha) e devolve o token |
+| POST | `/auth/login` | Devolve o token |
+| GET | `/auth/me` | Usuário logado |
 | GET/POST | `/medicamentos` | Lista / cria |
 | GET/PUT/DELETE | `/medicamentos/:id` | Detalhe / edita / remove (409 se tiver lotes) |
 | GET/POST | `/lotes` | Lista (por validade) / cria |
 | GET | `/lotes/alerta?dias=30` | Vencidos + vencendo em N dias |
 | GET/PUT/DELETE | `/lotes/:id` | Detalhe / edita / remove |
 | GET/POST | `/laboratorios` | Lista / cria |
+| GET/PUT/DELETE | `/laboratorios/:id` | Detalhe / edita / remove (409 se tiver medicamentos) |
 
 ## Próximos passos
-- Autenticação (hoje a API é aberta)
-- Cadastro de laboratórios na interface
-- Testes automatizados, CI e deploy
+- Deploy (API no Render, banco no Neon, front na Vercel)

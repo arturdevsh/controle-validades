@@ -24,6 +24,7 @@ services:
       DATABASE_URL: postgresql://shelfy:shelfy@db:5432/controle_validades
       PORT: 3000
       CORS_ORIGIN: http://localhost:5173
+      JWT_SECRET: segredo-so-para-desenvolvimento # em produção, use um valor aleatório
     ports:
       - "3000:3000"
     depends_on:
