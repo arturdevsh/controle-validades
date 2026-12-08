@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { api, mensagemDeErro } from '../../api'
 import { salvarSessao, useUsuario, type Usuario } from '../../auth'
@@ -12,30 +12,41 @@ export default function Entrar({ modo }: { modo: 'login' | 'registrar' }) {
     const [senha, setSenha] = useState('')
     const [erro, setErro] = useState<string | null>(null)
     const [enviando, setEnviando] = useState(false)
+    const [demorando, setDemorando] = useState(false)
+
+    // No plano grátis do Render a API "dorme" sem uso e leva até 1 minuto para acordar.
+    // Se a resposta demorar, avisamos em vez de deixar a pessoa achando que travou.
+    useEffect(() => {
+        if (!enviando) return setDemorando(false)
+        const t = setTimeout(() => setDemorando(true), 4000)
+        return () => clearTimeout(t)
+    }, [enviando])
 
     // Já logado: vai direto para o dashboard
     if (usuario) return <Navigate to="/" replace />
 
     const registrar = modo === 'registrar'
 
-    async function enviar(e: React.FormEvent) {
-        e.preventDefault()
+    async function entrarCom(rota: string, body: object) {
         setErro(null)
         setEnviando(true)
         try {
-            const res = await api<{ token: string; usuario: Usuario }>(
-                registrar ? '/auth/registrar' : '/auth/login',
-                {
-                    method: 'POST',
-                    body: JSON.stringify(registrar ? { nome, email, senha } : { email, senha }),
-                },
-            )
+            const res = await api<{ token: string; usuario: Usuario }>(rota, {
+                method: 'POST',
+                body: JSON.stringify(body),
+            })
             salvarSessao(res.token, res.usuario) // useUsuario muda e o <Navigate> acima redireciona
         } catch (e) {
             setErro(mensagemDeErro(e))
         } finally {
             setEnviando(false)
         }
+    }
+
+    function enviar(e: React.FormEvent) {
+        e.preventDefault()
+        if (registrar) entrarCom('/auth/registrar', { nome, email, senha })
+        else entrarCom('/auth/login', { email, senha })
     }
 
     const input =
@@ -93,6 +104,21 @@ export default function Entrar({ modo }: { modo: 'login' | 'registrar' }) {
                 >
                     {enviando ? 'Aguarde...' : registrar ? 'Criar conta' : 'Entrar'}
                 </button>
+
+                <button
+                    type="button"
+                    disabled={enviando}
+                    onClick={() => entrarCom('/auth/demo', {})}
+                    className="w-full mt-2 border border-blue-500 text-blue-600 hover:bg-blue-50 disabled:opacity-50 font-bold py-2 px-4 rounded"
+                >
+                    Ver demonstração (sem cadastro)
+                </button>
+
+                {demorando && (
+                    <p className="text-sm text-gray-500 mt-3">
+                        O servidor estava dormindo e está acordando. Pode levar até 1 minuto...
+                    </p>
+                )}
 
                 <p className="text-sm text-center mt-4">
                     {registrar ? (

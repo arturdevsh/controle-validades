@@ -1,0 +1,19 @@
+# Blueprint do Render: no painel, New > Blueprint e escolha este repositório.
+# Ele cria a API a partir do backend/Dockerfile. O passo a passo completo está no DEPLOY.md.
+services:
+  - type: web
+    name: shelfy-api
+    runtime: docker
+    plan: free
+    region: virginia # deixe a API perto do banco: cada consulta atravessa essa distância
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        sync: false # o Render pede o valor na hora de criar (nunca vai para o Git)
+      - key: CORS_ORIGIN
+        sync: false # URL do front na Vercel, ex.: https://shelfy.vercel.app
+      - key: JWT_SECRET
+        generateValue: true # o Render gera um segredo aleatório

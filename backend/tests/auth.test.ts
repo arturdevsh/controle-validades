@@ -86,3 +86,22 @@ describe('rotas protegidas', () => {
         expect(res.body.email).toBe(dados.email)
     })
 })
+
+describe('POST /auth/demo', () => {
+    it('cria uma conta nova com dados de exemplo e alertas', async () => {
+        const res = await request(app).post('/auth/demo')
+        expect(res.status).toBe(201)
+        const auth = { Authorization: `Bearer ${res.body.token}` }
+
+        const meds = await request(app).get('/medicamentos').set(auth)
+        expect(meds.body).toHaveLength(4)
+        const alerta = await request(app).get('/lotes/alerta').set(auth)
+        expect(alerta.body).toHaveLength(4) // vencido + 3 vencendo em até 30 dias
+    })
+
+    it('cada clique é uma conta separada', async () => {
+        const a = await request(app).post('/auth/demo')
+        const b = await request(app).post('/auth/demo')
+        expect(a.body.usuario.id).not.toBe(b.body.usuario.id)
+    })
+})

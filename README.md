@@ -3,6 +3,7 @@
 Sistema para farmácias e estoques acompanharem medicamentos **por lote** e verem, num painel, o que já venceu ou vai vencer nos próximos 30 dias.
 
 ## Funcionalidades
+- Botão **Ver demonstração**: entra sem cadastro numa conta com dados de exemplo
 - Conta de usuário com login (JWT); cada usuário vê só os próprios dados
 - Cadastro de laboratórios
 - Cadastro de medicamentos (nome, dosagem, tipo, laboratório)
@@ -70,6 +71,9 @@ npm test                  # ou npm run test:watch enquanto programa
 O GitHub Actions (`.github/workflows/ci.yml`) roda os testes, o lint e o build do front
 e dos Dockerfiles em todo push e pull request.
 
+## Deploy
+API no Render (Docker), front na Vercel e Postgres na nuvem. Passo a passo em [DEPLOY.md](DEPLOY.md).
+
 ## Banco e migrations
 O schema fica em `backend/prisma/schema.prisma` e cada mudança vira uma migration em
 `backend/prisma/migrations`. Para alterar o banco: edite o schema e rode `npm run db:migrate`.
@@ -78,13 +82,14 @@ Se o seu banco local foi criado com o antigo `db:push`, marque a migration inici
 aplicada uma única vez: `npx prisma migrate resolve --applied 20261207041942_init`.
 
 ## Endpoints
-Fora `/auth/registrar` e `/auth/login`, todas as rotas exigem o header
+Fora `/auth/registrar`, `/auth/login` e `/auth/demo`, todas as rotas exigem o header
 `Authorization: Bearer <token>` e só enxergam os dados do usuário do token.
 
 | Método | Rota | Descrição |
 |---|---|---|
 | POST | `/auth/registrar` | Cria conta (nome, email, senha) e devolve o token |
 | POST | `/auth/login` | Devolve o token |
+| POST | `/auth/demo` | Cria uma conta de demonstração com dados de exemplo |
 | GET | `/auth/me` | Usuário logado |
 | GET/POST | `/medicamentos` | Lista / cria |
 | GET/PUT/DELETE | `/medicamentos/:id` | Detalhe / edita / remove (409 se tiver lotes) |
@@ -95,4 +100,4 @@ Fora `/auth/registrar` e `/auth/login`, todas as rotas exigem o header
 | GET/PUT/DELETE | `/laboratorios/:id` | Detalhe / edita / remove (409 se tiver medicamentos) |
 
 ## Próximos passos
-- Deploy (API no Render, banco no Neon, front na Vercel)
+- Link da demo no topo do README
