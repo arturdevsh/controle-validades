@@ -1,12 +1,12 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { criarUsuario, limparBanco, prisma } from './helpers'
+import { criarMedicamento, criarUsuario, limparBanco, prisma } from './helpers'
 
 beforeEach(limparBanco)
 afterAll(() => prisma.$disconnect())
 
 async function usuarioComMedicamento() {
     const u = await criarUsuario()
-    const med = await u.post('/medicamentos', { nome: 'Dipirona' })
+    const med = { body: await criarMedicamento(u) }
     const lote = (numero_lote: string, data_validade: string, quantidade = 10) =>
         u.post('/lotes', {
             numero_lote,

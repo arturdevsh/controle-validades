@@ -2,6 +2,7 @@ import { api, mensagemDeErro } from '../../api'
 import Aviso from '../../Aviso'
 import type { Laboratorio } from '../../types'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 
 function MedicamentosCadastrar() {
     const [nome, setNome] = useState('')
@@ -30,7 +31,7 @@ function MedicamentosCadastrar() {
                     nome,
                     dosagem,
                     tipo,
-                    laboratorio_id: laboratorio_id ? Number(laboratorio_id) : null,
+                    laboratorio_id: Number(laboratorio_id),
                 }),
             })
             setSucesso(`${nome} cadastrado.`)
@@ -106,14 +107,23 @@ function MedicamentosCadastrar() {
                         value={laboratorio_id}
                         onChange={(e) => setLaboratorio_id(e.target.value)}
                         className="shadow border rounded w-full py-2 px-3 text-gray-700"
+                        required
                     >
-                        <option value="">Nenhum</option>
+                        <option value="">Selecione o laboratório</option>
                         {laboratorios.map((lab) => (
                             <option key={lab.id} value={lab.id}>
                                 {lab.nome}
                             </option>
                         ))}
                     </select>
+                    {laboratorios.length === 0 && (
+                        <p className="text-sm text-gray-500 mt-1">
+                            Nenhum laboratório cadastrado ainda.{' '}
+                            <Link to="/laboratorios" className="text-blue-600">
+                                Cadastrar laboratório
+                            </Link>
+                        </p>
+                    )}
                 </div>
                 <button
                     type="submit"

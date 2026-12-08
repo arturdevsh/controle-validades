@@ -35,7 +35,7 @@ export async function criarContaDemo() {
             { nome: 'Dipirona', dosagem: '500mg', tipo: 'Comprimido', laboratorio_id: ems.id },
             { nome: 'Amoxicilina', dosagem: '500mg', tipo: 'Cápsula', laboratorio_id: eurofarma.id },
             { nome: 'Ibuprofeno', dosagem: '400mg', tipo: 'Comprimido', laboratorio_id: ems.id },
-            { nome: 'Soro fisiológico', dosagem: '0,9% 500ml', tipo: 'Solução', laboratorio_id: null },
+            { nome: 'Soro fisiológico', dosagem: '0,9% 500ml', tipo: 'Solução', laboratorio_id: eurofarma.id },
         ]
         const [dipirona, amoxicilina, ibuprofeno, soro] = await Promise.all(
             meds.map((m) => tx.medicamento.create({ data: { ...m, usuario_id } })),

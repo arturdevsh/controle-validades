@@ -6,13 +6,12 @@ import { found, HttpError, optionalInt, parseId, requireString } from '../http'
 const router = Router()
 
 async function lerDados(body: Record<string, unknown>, usuario_id: number) {
-    // O front manda 0 ou null quando nenhum laboratório foi escolhido
-    const laboratorio_id = optionalInt(body.laboratorio_id, 'Laboratório') || null
-    if (laboratorio_id) {
-        // Sem essa checagem daria para vincular o laboratório de outro usuário
-        const lab = await prisma.laboratorio.findFirst({ where: { id: laboratorio_id, usuario_id } })
-        if (!lab) throw new HttpError(400, 'Laboratório não encontrado')
-    }
+    // Todo medicamento tem um fabricante, então o laboratório é obrigatório
+    const laboratorio_id = optionalInt(body.laboratorio_id, 'Laboratório')
+    if (!laboratorio_id) throw new HttpError(400, 'Laboratório é obrigatório')
+    // Sem essa checagem daria para vincular o laboratório de outro usuário
+    const lab = await prisma.laboratorio.findFirst({ where: { id: laboratorio_id, usuario_id } })
+    if (!lab) throw new HttpError(400, 'Laboratório não encontrado')
     return {
         nome: requireString(body.nome, 'Nome'),
         dosagem: typeof body.dosagem === 'string' ? body.dosagem.trim() : null,

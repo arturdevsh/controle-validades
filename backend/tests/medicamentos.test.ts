@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest'
-import { criarUsuario, limparBanco, prisma } from './helpers'
+import { criarMedicamento, criarUsuario, limparBanco, prisma } from './helpers'
 
 beforeEach(limparBanco)
 afterAll(() => prisma.$disconnect())
@@ -7,14 +7,22 @@ afterAll(() => prisma.$disconnect())
 describe('medicamentos', () => {
     it('cria, lista, edita e exclui', async () => {
         const ana = await criarUsuario()
-        const criado = await ana.post('/medicamentos', { nome: ' Dipirona ', dosagem: '500mg' })
+        const lab = await ana.post('/laboratorios', { nome: 'EMS' })
+        const criado = await ana.post('/medicamentos', {
+            nome: ' Dipirona ',
+            dosagem: '500mg',
+            laboratorio_id: lab.body.id,
+        })
         expect(criado.status).toBe(201)
         expect(criado.body.nome).toBe('Dipirona') // espaços removidos
 
         const lista = await ana.get('/medicamentos')
         expect(lista.body).toHaveLength(1)
 
-        const editado = await ana.put(`/medicamentos/${criado.body.id}`, { nome: 'Dipirona Sódica' })
+        const editado = await ana.put(`/medicamentos/${criado.body.id}`, {
+            nome: 'Dipirona Sódica',
+            laboratorio_id: lab.body.id,
+        })
         expect(editado.body.nome).toBe('Dipirona Sódica')
 
         expect((await ana.delete(`/medicamentos/${criado.body.id}`)).status).toBe(204)
@@ -23,8 +31,16 @@ describe('medicamentos', () => {
 
     it('exige nome', async () => {
         const ana = await criarUsuario()
-        const res = await ana.post('/medicamentos', { nome: '' })
+        const lab = await ana.post('/laboratorios', { nome: 'EMS' })
+        const res = await ana.post('/medicamentos', { nome: '', laboratorio_id: lab.body.id })
         expect(res.status).toBe(400)
+    })
+
+    it('exige laboratório', async () => {
+        const ana = await criarUsuario()
+        const res = await ana.post('/medicamentos', { nome: 'Dipirona' })
+        expect(res.status).toBe(400)
+        expect(res.body.erro).toBe('Laboratório é obrigatório')
     })
 
     it('responde 400 para id que não é número e 404 para id que não existe', async () => {
@@ -35,7 +51,7 @@ describe('medicamentos', () => {
 
     it('não deixa excluir medicamento com lotes (409)', async () => {
         const ana = await criarUsuario()
-        const med = await ana.post('/medicamentos', { nome: 'Dipirona' })
+        const med = { body: await criarMedicamento(ana) }
         await ana.post('/lotes', {
             numero_lote: 'L1',
             quantidade: 10,
@@ -52,12 +68,13 @@ describe('isolamento entre usuários', () => {
     it('um usuário não vê, edita nem exclui o medicamento do outro', async () => {
         const ana = await criarUsuario('Ana')
         const bia = await criarUsuario('Bia')
-        const med = await ana.post('/medicamentos', { nome: 'Dipirona' })
+        const med = { body: await criarMedicamento(ana) }
         const url = `/medicamentos/${med.body.id}`
 
         expect((await bia.get('/medicamentos')).body).toHaveLength(0)
         expect((await bia.get(url)).status).toBe(404)
-        expect((await bia.put(url, { nome: 'Hackeado' })).status).toBe(404)
+        const labBia = await bia.post('/laboratorios', { nome: 'Lab da Bia' })
+        expect((await bia.put(url, { nome: 'Hackeado', laboratorio_id: labBia.body.id })).status).toBe(404)
         expect((await bia.delete(url)).status).toBe(404)
 
         // E o da Ana continua intacto
