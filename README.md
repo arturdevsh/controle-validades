@@ -20,14 +20,29 @@ Sistema para farmácias e estoques acompanharem medicamentos **por lote** e vere
 laboratorio 1───N medicamento 1───N lote 1───N alerta
 ```
 
-## Rodando localmente
+## Rodando com Docker (recomendado)
+
+Precisa só do Docker instalado. Um comando sobe o banco, a API e o front:
+
+```bash
+docker compose up --build
+```
+
+- Front: http://localhost:5173
+- API: http://localhost:3000
+- Postgres: `localhost:5432` (usuário/senha `shelfy`, banco `controle_validades`)
+
+A API aplica as migrations do Prisma sozinha ao iniciar. Os dados ficam num volume e
+sobrevivem a um `docker compose down`; para apagar tudo, use `docker compose down -v`.
+
+## Rodando sem Docker
 
 ```bash
 # API
 cd backend
 cp .env.example .env      # preencha DATABASE_URL
 npm install               # também gera o Prisma Client
-npm run db:push           # cria as tabelas
+npm run db:deploy         # cria as tabelas (aplica as migrations)
 npm run dev               # http://localhost:3000
 
 # Front (outro terminal)
@@ -36,6 +51,13 @@ cp .env.example .env
 npm install
 npm run dev               # http://localhost:5173
 ```
+
+## Banco e migrations
+O schema fica em `backend/prisma/schema.prisma` e cada mudança vira uma migration em
+`backend/prisma/migrations`. Para alterar o banco: edite o schema e rode `npm run db:migrate`.
+
+Se o seu banco local foi criado com o antigo `db:push`, marque a migration inicial como já
+aplicada uma única vez: `npx prisma migrate resolve --applied 20261207041942_init`.
 
 ## Endpoints
 | Método | Rota | Descrição |
@@ -50,4 +72,4 @@ npm run dev               # http://localhost:5173
 ## Próximos passos
 - Autenticação (hoje a API é aberta)
 - Cadastro de laboratórios na interface
-- Testes automatizados e deploy
+- Testes automatizados, CI e deploy

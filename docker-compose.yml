@@ -1,0 +1,46 @@
+# Sobe o projeto inteiro com: docker compose up --build
+# Front: http://localhost:5173 | API: http://localhost:3000 | Postgres: localhost:5432
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shelfy
+      POSTGRES_PASSWORD: shelfy
+      POSTGRES_DB: controle_validades
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data # os dados sobrevivem a um "docker compose down"
+    healthcheck: # a API só sobe quando o banco já aceita conexões
+      test: ["CMD-SHELL", "pg_isready -U shelfy -d controle_validades"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      # "db" é o nome do serviço acima: dentro da rede do compose ele vira o hostname
+      DATABASE_URL: postgresql://shelfy:shelfy@db:5432/controle_validades
+      PORT: 3000
+      CORS_ORIGIN: http://localhost:5173
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        # O Vite embute essa URL no JavaScript na hora do build. Quem acessa a API é o
+        # navegador (na sua máquina), por isso é localhost e não "api".
+        VITE_API_URL: http://localhost:3000
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

@@ -8,7 +8,9 @@
     "start": "tsx server.ts",
     "typecheck": "tsc --noEmit",
     "db:push": "prisma db push",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy"
   },
   "keywords": [],
   "author": "",

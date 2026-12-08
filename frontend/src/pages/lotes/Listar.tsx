@@ -1,58 +1,65 @@
 import { formatDate, toInputDate } from '../../dates'
-import { API_URL } from '../../api'
+import { api, mensagemDeErro } from '../../api'
+import Aviso from '../../Aviso'
 import { useState, useEffect } from 'react'
-import type { Lote } from '../../types'
+import type { Lote, Medicamento } from '../../types'
 
 function LotesListar() {
     const [lotes, setLotes] = useState<Lote[]>([])
+    const [medicamentos, setMedicamentos] = useState<Medicamento[]>([])
     const [editando, setEditando] = useState<Lote | null>(null)
+    const [erro, setErro] = useState<string | null>(null)
 
     useEffect(() => {
-        fetch(`${API_URL}/lotes`)
-            .then((res) => res.json())
-            .then((data) => {
-                setLotes(data)
+        Promise.all([api<Lote[]>('/lotes'), api<Medicamento[]>('/medicamentos')])
+            .then(([l, m]) => {
+                setLotes(l)
+                setMedicamentos(m)
             })
+            .catch((e) => setErro(mensagemDeErro(e)))
     }, [])
 
-    function excluir(id: number) {
-        fetch(`${API_URL}/lotes/${id}`, {
-            method: 'DELETE',
-        }).then((res) => {
-            if (!res.ok) {
-                alert('Não foi possível excluir o lote')
-                return
-            }
-            // Atualiza a lista de lotes após a exclusão
-            setLotes(lotes.filter((l) => l.id !== id))
-        })
+    async function excluir(id: number) {
+        if (!confirm('Excluir este lote?')) return
+        setErro(null)
+        try {
+            await api(`/lotes/${id}`, { method: 'DELETE' })
+            setLotes((atual) => atual.filter((l) => l.id !== id))
+        } catch (e) {
+            setErro(mensagemDeErro(e))
+        }
     }
 
-    function salvar() {
+    // Recebe o evento do <form>: preventDefault impede o navegador de recarregar a página
+    async function salvar(e: React.FormEvent) {
+        e.preventDefault()
         if (!editando) return
-        fetch(`${API_URL}/lotes/${editando.id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(editando),
-        })
-            .then((res) => res.json())
-            .then((atualizado) => {
-                setLotes(
-                    lotes.map((l) =>
-                        l.id === atualizado.id ? atualizado : l
-                    )
-                )
-                setEditando(null)
+        setErro(null)
+        try {
+            const atualizado = await api<Lote>(`/lotes/${editando.id}`, {
+                method: 'PUT',
+                body: JSON.stringify(editando),
             })
+            // A lista é ordenada por validade; reordena caso a data tenha mudado
+            setLotes((atual) =>
+                atual
+                    .map((l) => (l.id === atualizado.id ? atualizado : l))
+                    .sort((a, b) => (a.data_validade ?? '').localeCompare(b.data_validade ?? '')),
+            )
+            setEditando(null)
+        } catch (e) {
+            setErro(mensagemDeErro(e))
+        }
     }
 
     return (
         <div className="min-h-screen bg-gray-100 p-8">
             <h1 className="text-3xl font-bold mb-8">Listar Lotes</h1>
+            <Aviso tipo="erro" texto={erro} />
             {editando && (
                 <div className="bg-white p-4 shadow-md rounded-lg mb-4">
                     <h2 className="text-xl font-bold mb-2">Editar Lote</h2>
-                    <form>
+                    <form onSubmit={salvar}>
                         <div className="mb-2">
                             <label className="block text-gray-700 text-sm font-bold mb-2">
                                 Número do Lote
@@ -97,7 +104,7 @@ function LotesListar() {
                                 onChange={(e) =>
                                     setEditando({
                                         ...editando,
-                                        quantidade: parseInt(e.target.value),
+                                        quantidade: e.target.value === '' ? null : Number(e.target.value),
                                     })
                                 }
                                 className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
@@ -123,29 +130,33 @@ function LotesListar() {
                         </div>
                         <div className="mb-2">
                             <label className="block text-gray-700 text-sm font-bold mb-2">
-                                Medicamento ID
+                                Medicamento
                             </label>
-                            <input
-                                type="number"
+                            <select
                                 value={editando.medicamento_id ?? ''}
                                 onChange={(e) =>
                                     setEditando({
                                         ...editando,
-                                        medicamento_id: parseInt(
-                                            e.target.value
-                                        ),
+                                        medicamento_id: Number(e.target.value) || null,
                                     })
                                 }
-                                className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                            />
+                                className="shadow border rounded w-full py-2 px-3 text-gray-700"
+                            >
+                                {medicamentos.map((med) => (
+                                    <option key={med.id} value={med.id}>
+                                        {med.nome}
+                                    </option>
+                                ))}
+                            </select>
                         </div>
                         <button
-                            onClick={salvar}
+                            type="submit"
                             className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
                         >
                             Salvar Alterações
                         </button>
                         <button
+                            type="button"
                             onClick={() => setEditando(null)}
                             className="bg-gray-400 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded ml-2"
                         >

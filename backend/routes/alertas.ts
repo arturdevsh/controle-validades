@@ -19,18 +19,18 @@ router.post('/', async (req, res) => {
             status: typeof status === 'string' ? status : null,
         },
     })
-    res.json(alerta)
+    res.status(201).json(alerta)
 })
 
 router.get('/:id', async (req, res) => {
-        const alerta = await prisma.alerta.findUnique({
+    const alerta = await prisma.alerta.findUnique({
         where: { id: parseId(req.params.id) },
     })
     res.json(found(alerta, 'Alerta'))
 })
 
 router.put('/:id', async (req, res) => {
-        const { dias_antes_vencimento, lote_id, data_gerado, status } = req.body
+    const { dias_antes_vencimento, lote_id, data_gerado, status } = req.body
     const alerta = await prisma.alerta.update({
         where: { id: parseId(req.params.id) },
         data: {
@@ -44,7 +44,7 @@ router.put('/:id', async (req, res) => {
 })
 
 router.delete('/:id', async (req, res) => {
-        await prisma.alerta.delete({ where: { id: parseId(req.params.id) } })
+    await prisma.alerta.delete({ where: { id: parseId(req.params.id) } })
     res.status(204).end()
 })
 
