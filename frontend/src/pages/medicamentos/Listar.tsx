@@ -1,18 +1,25 @@
 import { api, mensagemDeErro } from '../../api'
 import Aviso from '../../Aviso'
 import { useState, useEffect } from 'react'
-import type { Medicamento } from '../../types'
+import type { Laboratorio, Medicamento } from '../../types'
 
 function MedicamentosListar() {
     const [medicamentos, setMedicamentos] = useState<Medicamento[]>([])
     const [editando, setEditando] = useState<Medicamento | null>(null)
+    const [laboratorios, setLaboratorios] = useState<Laboratorio[]>([])
     const [erro, setErro] = useState<string | null>(null)
 
     useEffect(() => {
-        api<Medicamento[]>('/medicamentos')
-            .then(setMedicamentos)
+        Promise.all([api<Medicamento[]>('/medicamentos'), api<Laboratorio[]>('/laboratorios')])
+            .then(([m, l]) => {
+                setMedicamentos(m)
+                setLaboratorios(l)
+            })
             .catch((e) => setErro(mensagemDeErro(e)))
     }, [])
+
+    // Mostra o nome do laboratório na tabela a partir do id
+    const nomeLab = (id: number | null) => laboratorios.find((l) => l.id === id)?.nome ?? '-'
 
     async function excluir(id: number) {
         if (!confirm('Excluir este medicamento?')) return
@@ -80,6 +87,23 @@ function MedicamentosListar() {
                         }
                         placeholder="Tipo"
                     />
+                    <select
+                        className="border rounded p-2 mr-2"
+                        value={editando.laboratorio_id ?? ''}
+                        onChange={(e) =>
+                            setEditando({
+                                ...editando,
+                                laboratorio_id: Number(e.target.value) || null,
+                            })
+                        }
+                    >
+                        <option value="">Selecione o laboratório</option>
+                        {laboratorios.map((lab) => (
+                            <option key={lab.id} value={lab.id}>
+                                {lab.nome}
+                            </option>
+                        ))}
+                    </select>
                     <button
                         onClick={salvar}
                         className="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
@@ -108,6 +132,9 @@ function MedicamentosListar() {
                             Tipo
                         </th>
                         <th className="py-2 px-4 bg-gray-200 text-gray-600 font-semibold text-center">
+                            Laboratório
+                        </th>
+                        <th className="py-2 px-4 bg-gray-200 text-gray-600 font-semibold text-center">
                             Ações
                         </th>
                     </tr>
@@ -123,6 +150,9 @@ function MedicamentosListar() {
                             </td>
                             <td className="py-2 px-4 border-b text-center">
                                 {medicamento.tipo}
+                            </td>
+                            <td className="py-2 px-4 border-b text-center">
+                                {nomeLab(medicamento.laboratorio_id)}
                             </td>
                             <td className="py-2 px-4 border-b text-center">
                                 <div className="flex gap-2 justify-center">

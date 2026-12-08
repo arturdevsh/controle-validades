@@ -29,3 +29,12 @@ export async function criarUsuario(nome = 'Teste') {
 }
 
 export { app, prisma, request }
+
+type Cliente = Awaited<ReturnType<typeof criarUsuario>>
+
+// Medicamento exige laboratório: cria os dois e devolve o medicamento
+export async function criarMedicamento(u: Cliente, nome = 'Dipirona') {
+    const lab = await u.post('/laboratorios', { nome: 'EMS' })
+    const med = await u.post('/medicamentos', { nome, laboratorio_id: lab.body.id })
+    return med.body as { id: number; nome: string; laboratorio_id: number }
+}
