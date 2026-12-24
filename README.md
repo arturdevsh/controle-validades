@@ -9,6 +9,7 @@ Sistema para farmácias e estoques acompanharem medicamentos **por lote** e vere
 - Cadastro de medicamentos (nome, dosagem, tipo, laboratório)
 - Cadastro de lotes (número, quantidade, recebimento, validade)
 - Dashboard com lotes **vencidos** (em vermelho) e **vencendo em até 30 dias**
+- Funciona no computador, no tablet e no celular
 - Validações: datas coerentes, campos obrigatórios, IDs válidos
 
 ## Stack

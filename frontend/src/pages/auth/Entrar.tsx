@@ -3,6 +3,34 @@ import { Link, Navigate } from 'react-router-dom'
 import { api, mensagemDeErro } from '../../api'
 import { salvarSessao, useUsuario, type Usuario } from '../../auth'
 import Aviso from '../../Aviso'
+import { Botao, Campo, Entrada, Logo } from '../../ui'
+
+// Ilustração do login: caixas numa prateleira, com as cores de situação usadas no sistema
+const CAIXAS = [
+    { altura: 'h-28', cor: 'bg-red-400' },
+    { altura: 'h-40', cor: 'bg-amber-300' },
+    { altura: 'h-24', cor: 'bg-amber-300' },
+    { altura: 'h-36', cor: 'bg-marca-300' },
+    { altura: 'h-28', cor: 'bg-marca-300' },
+    { altura: 'h-44', cor: 'bg-marca-300' },
+]
+
+function Prateleira() {
+    return (
+        <div aria-hidden className="w-full max-w-md">
+            <div className="flex items-end gap-3 px-4">
+                {CAIXAS.map(({ altura, cor }, i) => (
+                    <div key={i} className={`flex flex-1 flex-col rounded-t-md bg-white ${altura}`}>
+                        <div className={`h-3 rounded-t-md ${cor}`} />
+                        <div className="mx-2 mt-4 h-1.5 rounded-full bg-slate-200" />
+                        <div className="mx-2 mt-1.5 h-1.5 w-1/2 rounded-full bg-slate-200" />
+                    </div>
+                ))}
+            </div>
+            <div className="h-3 rounded-full bg-marca-600" />
+        </div>
+    )
+}
 
 // Uma tela só para "entrar" e "criar conta": o modo muda quais campos aparecem e a rota chamada
 export default function Entrar({ modo }: { modo: 'login' | 'registrar' }) {
@@ -49,95 +77,98 @@ export default function Entrar({ modo }: { modo: 'login' | 'registrar' }) {
         else entrarCom('/auth/login', { email, senha })
     }
 
-    const input =
-        'shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring'
-
     return (
-        <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
-            <form onSubmit={enviar} className="bg-white shadow-md rounded-lg p-8 w-full max-w-sm">
-                <h1 className="text-3xl font-bold mb-1">SHELFY</h1>
-                <p className="text-gray-500 mb-6">
-                    {registrar ? 'Crie sua conta' : 'Entre para ver seus lotes'}
-                </p>
-                <Aviso tipo="erro" texto={erro} />
+        <div className="grid min-h-dvh lg:grid-cols-2">
+            <section className="hidden flex-col justify-between gap-12 bg-marca-900 p-12 text-white lg:flex">
+                <div className="flex items-center gap-3">
+                    <Logo />
+                    <span className="text-xl font-bold">Shelfy</span>
+                </div>
+                <Prateleira />
+                <div className="max-w-md">
+                    <p className="text-3xl leading-tight font-bold">
+                        Controle de validade de medicamentos, lote por lote
+                    </p>
+                    <p className="mt-3 text-marca-100">
+                        Veja o que já venceu e o que vence nos próximos 30 dias.
+                    </p>
+                </div>
+            </section>
 
-                {registrar && (
-                    <label className="block mb-4">
-                        <span className="block text-gray-700 text-sm font-bold mb-2">Nome</span>
-                        <input
-                            className={input}
-                            value={nome}
-                            onChange={(e) => setNome(e.target.value)}
-                            autoComplete="name"
+            <main className="flex items-center justify-center p-4 lg:bg-white">
+                <form onSubmit={enviar} className="w-full max-w-sm space-y-5">
+                    <div>
+                        <div className="mb-6 flex items-center gap-3 lg:hidden">
+                            <Logo />
+                            <span className="text-xl font-bold text-marca-900">Shelfy</span>
+                        </div>
+                        <h1 className="text-2xl font-bold text-marca-900">
+                            {registrar ? 'Crie sua conta' : 'Entre na sua conta'}
+                        </h1>
+                    </div>
+                    <Aviso tipo="erro" texto={erro} />
+
+                    {registrar && (
+                        <Campo label="Nome">
+                            <Entrada
+                                value={nome}
+                                onChange={(e) => setNome(e.target.value)}
+                                autoComplete="name"
+                                required
+                            />
+                        </Campo>
+                    )}
+                    <Campo label="E-mail">
+                        <Entrada
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            autoComplete="email"
                             required
                         />
-                    </label>
-                )}
-                <label className="block mb-4">
-                    <span className="block text-gray-700 text-sm font-bold mb-2">E-mail</span>
-                    <input
-                        className={input}
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        autoComplete="email"
-                        required
-                    />
-                </label>
-                <label className="block mb-6">
-                    <span className="block text-gray-700 text-sm font-bold mb-2">Senha</span>
-                    <input
-                        className={input}
-                        type="password"
-                        value={senha}
-                        onChange={(e) => setSenha(e.target.value)}
-                        autoComplete={registrar ? 'new-password' : 'current-password'}
-                        minLength={registrar ? 8 : undefined}
-                        required
-                    />
-                </label>
+                    </Campo>
+                    <Campo label={registrar ? 'Senha (mínimo 8 caracteres)' : 'Senha'}>
+                        <Entrada
+                            type="password"
+                            value={senha}
+                            onChange={(e) => setSenha(e.target.value)}
+                            autoComplete={registrar ? 'new-password' : 'current-password'}
+                            minLength={registrar ? 8 : undefined}
+                            required
+                        />
+                    </Campo>
 
-                <button
-                    type="submit"
-                    disabled={enviando}
-                    className="w-full bg-blue-500 hover:bg-blue-700 disabled:opacity-50 text-white font-bold py-2 px-4 rounded"
-                >
-                    {enviando ? 'Aguarde...' : registrar ? 'Criar conta' : 'Entrar'}
-                </button>
+                    <div className="space-y-2">
+                        <Botao type="submit" disabled={enviando} className="min-h-11 w-full">
+                            {enviando ? 'Aguarde...' : registrar ? 'Criar conta' : 'Entrar'}
+                        </Botao>
+                        <Botao
+                            variante="secundario"
+                            disabled={enviando}
+                            onClick={() => entrarCom('/auth/demo', {})}
+                            className="min-h-11 w-full"
+                        >
+                            Ver demonstração (sem cadastro)
+                        </Botao>
+                    </div>
 
-                <button
-                    type="button"
-                    disabled={enviando}
-                    onClick={() => entrarCom('/auth/demo', {})}
-                    className="w-full mt-2 border border-blue-500 text-blue-600 hover:bg-blue-50 disabled:opacity-50 font-bold py-2 px-4 rounded"
-                >
-                    Ver demonstração (sem cadastro)
-                </button>
-
-                {demorando && (
-                    <p className="text-sm text-gray-500 mt-3">
-                        O servidor estava dormindo e está acordando. Pode levar até 1 minuto...
-                    </p>
-                )}
-
-                <p className="text-sm text-center mt-4">
-                    {registrar ? (
-                        <>
-                            Já tem conta?{' '}
-                            <Link className="text-blue-600" to="/login">
-                                Entrar
-                            </Link>
-                        </>
-                    ) : (
-                        <>
-                            Novo por aqui?{' '}
-                            <Link className="text-blue-600" to="/registrar">
-                                Criar conta
-                            </Link>
-                        </>
+                    {demorando && (
+                        <p className="text-sm text-slate-600">
+                            O servidor estava dormindo e está acordando. Pode levar até 1 minuto...
+                        </p>
                     )}
-                </p>
-            </form>
+
+                    <p className="text-center text-sm text-slate-600">
+                        {registrar ? 'Já tem conta?' : 'Novo por aqui?'}{' '}
+                        <Link
+                            className="font-semibold text-marca-700"
+                            to={registrar ? '/login' : '/registrar'}
+                        >
+                            {registrar ? 'Entrar' : 'Criar conta'}
+                        </Link>
+                    </p>
+                </form>
+            </main>
         </div>
     )
 }

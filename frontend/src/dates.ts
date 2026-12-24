@@ -1,3 +1,5 @@
+import type { Lote } from './types'
+
 // O banco guarda só a data (@db.Date) e a API devolve "2026-12-10T00:00:00.000Z" (meia-noite UTC).
 // Em Brasília (UTC-3) isso vira 09/12 às 21h, então toLocaleDateString() mostrava o dia ANTERIOR.
 // Formatando em UTC, a data aparece exatamente como foi cadastrada.
@@ -25,4 +27,23 @@ export function hojeISO(): string {
     const mm = String(d.getMonth() + 1).padStart(2, '0')
     const dd = String(d.getDate()).padStart(2, '0')
     return `${d.getFullYear()}-${mm}-${dd}`
+}
+
+// Situação do lote, usada na etiqueta colorida. Segue a mesma regra do GET /lotes/alerta:
+// 30 dias de aviso, e lote zerado não gera alerta.
+export function situacaoDoLote(lote: Lote): {
+    tipo: 'vencido' | 'vencendo' | 'ok' | 'zerado'
+    texto: string
+} {
+    const dias = diasAteVencer(lote.data_validade)
+    if (!lote.quantidade) return { tipo: 'zerado', texto: 'Sem estoque' }
+    if (dias === null) return { tipo: 'ok', texto: 'Sem validade' }
+    if (dias < 0) return { tipo: 'vencido', texto: `Vencido há ${plural(-dias)}` }
+    if (dias === 0) return { tipo: 'vencendo', texto: 'Vence hoje' }
+    if (dias <= 30) return { tipo: 'vencendo', texto: `Vence em ${plural(dias)}` }
+    return { tipo: 'ok', texto: 'Em dia' }
+}
+
+function plural(dias: number): string {
+    return dias === 1 ? '1 dia' : `${dias} dias`
 }

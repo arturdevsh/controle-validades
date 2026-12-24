@@ -1,6 +1,19 @@
 import { useEffect, useState } from 'react'
 import { api, mensagemDeErro } from '../../api'
 import Aviso from '../../Aviso'
+import {
+    Acoes,
+    Botao,
+    Campo,
+    Carregando,
+    Cartao,
+    Celula,
+    Entrada,
+    Linha,
+    Pagina,
+    Tabela,
+    Vazio,
+} from '../../ui'
 import type { Laboratorio } from '../../types'
 
 // 12345678000190 -> 12.345.678/0001-90 (a API guarda só os dígitos)
@@ -15,12 +28,14 @@ export default function Laboratorios() {
     const [nome, setNome] = useState('')
     const [cnpj, setCnpj] = useState('')
     const [representante, setRepresentante] = useState('')
+    const [carregando, setCarregando] = useState(true)
     const [erro, setErro] = useState<string | null>(null)
 
     useEffect(() => {
         api<Laboratorio[]>('/laboratorios')
             .then(setLaboratorios)
             .catch((e) => setErro(mensagemDeErro(e)))
+            .finally(() => setCarregando(false))
     }, [])
 
     async function cadastrar(e: React.FormEvent) {
@@ -53,79 +68,55 @@ export default function Laboratorios() {
         }
     }
 
-    const input = 'shadow border rounded py-2 px-3 text-gray-700'
-
     return (
-        <div className="min-h-screen bg-gray-100 p-8">
-            <h1 className="text-3xl font-bold mb-8">Laboratórios</h1>
+        <Pagina titulo="Laboratórios" descricao="Todo medicamento pertence a um laboratório">
             <Aviso tipo="erro" texto={erro} />
 
-            <form
-                onSubmit={cadastrar}
-                className="bg-white shadow-md rounded-lg p-6 mb-8 flex flex-wrap gap-2"
-            >
-                <input
-                    className={input}
-                    placeholder="Nome"
-                    value={nome}
-                    onChange={(e) => setNome(e.target.value)}
-                    required
-                />
-                <input
-                    className={input}
-                    placeholder="CNPJ (opcional)"
-                    value={cnpj}
-                    onChange={(e) => setCnpj(e.target.value)}
-                />
-                <input
-                    className={input}
-                    placeholder="Representante (opcional)"
-                    value={representante}
-                    onChange={(e) => setRepresentante(e.target.value)}
-                />
-                <button
-                    type="submit"
-                    className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+            <Cartao className="mb-6 p-5">
+                <form
+                    onSubmit={cadastrar}
+                    className="grid items-end gap-4 md:grid-cols-[1fr_1fr_1fr_auto]"
                 >
-                    Cadastrar
-                </button>
-            </form>
+                    <Campo label="Nome">
+                        <Entrada value={nome} onChange={(e) => setNome(e.target.value)} required />
+                    </Campo>
+                    <Campo label="CNPJ (opcional)">
+                        <Entrada value={cnpj} onChange={(e) => setCnpj(e.target.value)} />
+                    </Campo>
+                    <Campo label="Representante (opcional)">
+                        <Entrada
+                            value={representante}
+                            onChange={(e) => setRepresentante(e.target.value)}
+                        />
+                    </Campo>
+                    <Botao type="submit" className="min-h-11">
+                        Cadastrar
+                    </Botao>
+                </form>
+            </Cartao>
 
-            <table className="min-w-full bg-white shadow-md rounded-lg">
-                <thead>
-                    <tr>
-                        {['Nome', 'CNPJ', 'Representante', 'Ações'].map((t) => (
-                            <th
-                                key={t}
-                                className="py-2 px-4 bg-gray-200 text-gray-600 font-semibold text-center"
-                            >
-                                {t}
-                            </th>
-                        ))}
-                    </tr>
-                </thead>
-                <tbody>
+            {carregando ? (
+                <Carregando />
+            ) : laboratorios.length > 0 ? (
+                <Tabela colunas={['Nome', 'CNPJ', 'Representante', 'Ações']}>
                     {laboratorios.map((lab) => (
-                        <tr key={lab.id}>
-                            <td className="py-2 px-4 border-b text-center">{lab.nome}</td>
-                            <td className="py-2 px-4 border-b text-center">
-                                {formatarCnpj(lab.cnpj)}
-                            </td>
-                            <td className="py-2 px-4 border-b text-center">
-                                {lab.representante || '-'}
-                            </td>
-                            <td className="py-2 px-4 border-b text-center">
-                                <button
-                                    onClick={() => excluir(lab.id)}
-                                    className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
-                                >
+                        <Linha key={lab.id}>
+                            <Celula label="Nome">
+                                <span className="font-semibold text-slate-900">{lab.nome}</span>
+                            </Celula>
+                            <Celula label="CNPJ">{formatarCnpj(lab.cnpj)}</Celula>
+                            <Celula label="Representante">{lab.representante || '-'}</Celula>
+                            <Acoes>
+                                <Botao variante="perigo" onClick={() => excluir(lab.id)}>
                                     Excluir
-                                </button>
-                            </td>
-                        </tr>
+                                </Botao>
+                            </Acoes>
+                        </Linha>
                     ))}
-                </tbody>
-            </table>
-        </div>
+                </Tabela>
+            ) : (
+                !erro && <Vazio texto="Nenhum laboratório cadastrado ainda." />
+            )}
+        </Pagina>
     )
 }
