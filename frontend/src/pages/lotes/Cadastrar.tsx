@@ -1,8 +1,10 @@
 import { api, mensagemDeErro } from '../../api'
 import Aviso from '../../Aviso'
+import { Botao, Campo, Cartao, Entrada, Pagina, Selecao } from '../../ui'
 import { hojeISO } from '../../dates'
 import type { Medicamento } from '../../types'
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 
 function LotesCadastrar() {
     const [numero, setNumero] = useState('')
@@ -60,100 +62,68 @@ function LotesCadastrar() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-100 p-8">
-            <h1 className="text-3xl font-bold mb-8">Cadastrar Lote</h1>
+        <Pagina titulo="Cadastrar lote" descricao="Registre a chegada de um medicamento ao estoque">
             <Aviso tipo="erro" texto={erro} />
             <Aviso tipo="sucesso" texto={sucesso} />
-            <form onSubmit={handleSubmit}>
-                <div className="mb-4">
-                    <label
-                        className="block text-gray-700 text-sm font-bold mb-2"
-                        htmlFor="numero"
-                    >
-                        Número
-                    </label>
-                    <input
-                        className="shadow appearance-none border rounded py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                        id="numero"
-                        type="text"
-                        value={numero}
-                        onChange={(e) => setNumero(e.target.value)}
-                    />
-                </div>
-                <div className="mb-4">
-                    <label
-                        className="block text-gray-700 text-sm font-bold mb-2"
-                        htmlFor="data_validade"
-                    >
-                        Data de Validade
-                    </label>
-                    <input
-                        className="shadow appearance-none border rounded py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                        id="data_validade"
-                        type="date"
-                        value={data_validade}
-                        onChange={(e) => setData_validade(e.target.value)}
-                    />
-                </div>
-                <div className="mb-4">
-                    <label
-                        className="block text-gray-700 text-sm font-bold mb-2"
-                        htmlFor="quantidade"
-                    >
-                        Quantidade
-                    </label>
-                    <input
-                        className="shadow appearance-none border rounded py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                        id="quantidade"
-                        type="number"
-                        value={quantidade}
-                        onChange={(e) => setQuantidade(e.target.value)}
-                    />
-                </div>
-                <div className="mb-4">
-                    <label
-                        className="block text-gray-700 text-sm font-bold mb-2"
-                        htmlFor="data_recebimento"
-                    >
-                        Data de Recebimento
-                    </label>
-                    <input
-                        className="shadow appearance-none border rounded py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
-                        id="data_recebimento"
-                        type="date"
-                        value={data_recebimento}
-                        onChange={(e) => setData_recebimento(e.target.value)}
-                    />
-                </div>
-                <div className="mb-4">
-                    <label
-                        className="block text-gray-700 text-sm font-bold mb-2"
-                        htmlFor="medicamento_id"
-                    >
-                        Medicamento
-                    </label>
-                    <select
-                        id="medicamento_id"
-                        value={medicamento_id}
-                        onChange={(e) => setMedicamento_id(e.target.value)}
-                        className="shadow border rounded py-2 px-3 text-gray-700"
-                    >
-                        <option value="">Selecione um medicamento</option>
-                        {medicamentos.map((med) => (
-                            <option key={med.id} value={med.id}>
-                                {med.nome}
-                            </option>
-                        ))}
-                    </select>
-                </div>
-                <button
-                    type="submit"
-                    className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-                >
-                    Cadastrar
-                </button>
-            </form>
-        </div>
+            <Cartao className="max-w-2xl p-5 md:p-6">
+                <form onSubmit={handleSubmit} className="grid gap-5 sm:grid-cols-2">
+                    <div className="sm:col-span-2">
+                        <Campo label="Medicamento">
+                            <Selecao
+                                value={medicamento_id}
+                                onChange={(e) => setMedicamento_id(e.target.value)}
+                                required
+                            >
+                                <option value="">Selecione um medicamento</option>
+                                {medicamentos.map((med) => (
+                                    <option key={med.id} value={med.id}>
+                                        {med.nome} {med.dosagem}
+                                    </option>
+                                ))}
+                            </Selecao>
+                        </Campo>
+                    </div>
+                    <Campo label="Número do lote">
+                        <Entrada
+                            value={numero}
+                            onChange={(e) => setNumero(e.target.value)}
+                            required
+                        />
+                    </Campo>
+                    <Campo label="Quantidade">
+                        <Entrada
+                            type="number"
+                            min={0}
+                            value={quantidade}
+                            onChange={(e) => setQuantidade(e.target.value)}
+                            required
+                        />
+                    </Campo>
+                    <Campo label="Data de recebimento">
+                        <Entrada
+                            type="date"
+                            value={data_recebimento}
+                            onChange={(e) => setData_recebimento(e.target.value)}
+                            required
+                        />
+                    </Campo>
+                    <Campo label="Data de validade">
+                        <Entrada
+                            type="date"
+                            value={data_validade}
+                            onChange={(e) => setData_validade(e.target.value)}
+                            required
+                        />
+                    </Campo>
+                    <div className="flex items-center gap-4 sm:col-span-2">
+                        <Botao type="submit">Cadastrar lote</Botao>
+                        <Link to="/lotes/listar" className="text-sm font-semibold text-marca-700">
+                            Ver todos os lotes
+                        </Link>
+                    </div>
+                </form>
+            </Cartao>
+        </Pagina>
     )
 }
 

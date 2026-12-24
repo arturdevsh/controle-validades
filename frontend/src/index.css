@@ -1,1 +1,33 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/figtree';
+
+/* Identidade visual do Shelfy. Cada --color-marca-X vira classe do Tailwind
+   (bg-marca-700, text-marca-900...). Para mudar a cor do sistema inteiro, mude só aqui.
+   Vermelho e âmbar ficam reservados para vencido e vencendo, para o alerta sempre se destacar. */
+@theme {
+    --font-sans: 'Figtree Variable', system-ui, sans-serif;
+
+    --color-fundo: #f4f7f7;
+    --color-marca-50: #eaf4f4;
+    --color-marca-100: #d3e8e8;
+    --color-marca-300: #8fc4c5;
+    --color-marca-600: #1b767c;
+    --color-marca-700: #155f65;
+    --color-marca-800: #124b50;
+    --color-marca-900: #0e383c;
+}
+
+@layer base {
+    body {
+        @apply bg-fundo text-slate-800 antialiased;
+    }
+    /* O Tailwind 4 deixou o cursor padrão nos botões; a mãozinha indica que dá para clicar */
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+    /* Quem navega pelo teclado precisa ver onde está o foco */
+    :focus-visible {
+        outline: 2px solid var(--color-marca-600);
+        outline-offset: 2px;
+    }
+}
