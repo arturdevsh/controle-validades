@@ -7,12 +7,13 @@ import {
     Routes,
     useLocation,
 } from 'react-router-dom'
-import { Building2, LayoutDashboard, LogOut, Package, Pill } from 'lucide-react'
+import { Building2, History, LayoutDashboard, LogOut, Package, Pill } from 'lucide-react'
 import { sair, useUsuario } from './auth'
 import { Logo } from './ui'
 import Entrar from './pages/auth/Entrar'
 import Laboratorios from './pages/laboratorios/Laboratorios'
 import Dashboard from './pages/Dashboard'
+import Historico from './pages/Historico'
 import MedicamentosCadastrar from './pages/medicamentos/Cadastrar'
 import MedicamentosListar from './pages/medicamentos/Listar'
 import LotesCadastrar from './pages/lotes/Cadastrar'
@@ -23,6 +24,7 @@ import LotesListar from './pages/lotes/Listar'
 const MENU = [
     { to: '/', secao: '/', texto: 'Painel', Icone: LayoutDashboard },
     { to: '/lotes/listar', secao: '/lotes', texto: 'Lotes', Icone: Package },
+    { to: '/historico', secao: '/historico', texto: 'Histórico', Icone: History },
     { to: '/medicamentos/listar', secao: '/medicamentos', texto: 'Medicamentos', Icone: Pill },
     { to: '/laboratorios', secao: '/laboratorios', texto: 'Laboratórios', Icone: Building2 },
 ]
@@ -36,7 +38,7 @@ function Menu() {
                 key={to}
                 to={to}
                 aria-current={ativo ? 'page' : undefined}
-                className={`flex flex-1 flex-col items-center gap-1 rounded-lg px-1 py-2 text-xs font-medium transition-colors md:flex-none md:flex-row md:gap-3 md:px-3 md:py-2.5 md:text-sm ${
+                className={`flex flex-auto flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] font-medium transition-colors md:flex-none md:flex-row md:gap-3 md:px-3 md:py-2.5 md:text-sm ${
                     ativo
                         ? 'bg-marca-50 text-marca-800 md:bg-marca-700 md:text-white'
                         : 'text-slate-600 md:text-marca-100 md:hover:bg-marca-800'
@@ -84,7 +86,7 @@ function AreaLogada() {
 
             <nav
                 aria-label="Principal"
-                className="fixed inset-x-0 bottom-0 flex gap-1 border-t border-slate-200 bg-white px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:hidden"
+                className="fixed inset-x-0 bottom-0 flex border-t border-slate-200 bg-white px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:hidden"
             >
                 <Menu />
             </nav>
@@ -104,6 +106,7 @@ function App() {
                     <Route path="/medicamentos/listar" element={<MedicamentosListar />} />
                     <Route path="/lotes/cadastrar" element={<LotesCadastrar />} />
                     <Route path="/lotes/listar" element={<LotesListar />} />
+                    <Route path="/historico" element={<Historico />} />
                     <Route path="/laboratorios" element={<Laboratorios />} />
                 </Route>
             </Routes>

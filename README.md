@@ -8,6 +8,7 @@ Sistema para farmácias e estoques acompanharem medicamentos **por lote** e vere
 - Cadastro de laboratórios
 - Cadastro de medicamentos (nome, dosagem, tipo, laboratório)
 - Cadastro de lotes (número, quantidade, recebimento, validade)
+- Baixa de estoque (venda, perda ou descarte) com histórico, e aviso quando outro lote do mesmo medicamento vence antes (FEFO)
 - Dashboard com lotes **vencidos** (em vermelho) e **vencendo em até 30 dias**
 - Funciona no computador, no tablet e no celular
 - Validações: datas coerentes, campos obrigatórios, IDs válidos
@@ -22,7 +23,7 @@ Sistema para farmácias e estoques acompanharem medicamentos **por lote** e vere
 
 ## Modelo de dados
 ```
-usuario 1───N laboratorio 1───N medicamento 1───N lote
+usuario 1───N laboratorio 1───N medicamento 1───N lote 1───N movimentacao
 usuario 1───N medicamento
 ```
 
@@ -96,7 +97,9 @@ Fora `/auth/registrar`, `/auth/login` e `/auth/demo`, todas as rotas exigem o he
 | GET/PUT/DELETE | `/medicamentos/:id` | Detalhe / edita / remove (409 se tiver lotes) |
 | GET/POST | `/lotes` | Lista (por validade) / cria |
 | GET | `/lotes/alerta?dias=30` | Vencidos + vencendo em N dias |
-| GET/PUT/DELETE | `/lotes/:id` | Detalhe / edita / remove |
+| GET/PUT/DELETE | `/lotes/:id` | Detalhe / edita (mudança de quantidade vira ajuste no histórico) / remove (409 se já teve baixa) |
+| POST | `/lotes/:id/baixas` | Dá baixa: `tipo` (venda, perda, descarte), `quantidade`, `observacao` |
+| GET | `/movimentacoes` | Últimas 100 mudanças no estoque |
 | GET/POST | `/laboratorios` | Lista / cria |
 | GET/PUT/DELETE | `/laboratorios/:id` | Detalhe / edita / remove (409 se tiver medicamentos) |
 

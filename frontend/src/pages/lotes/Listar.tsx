@@ -20,11 +20,13 @@ import {
 } from '../../ui'
 import { useState, useEffect } from 'react'
 import type { Lote, Medicamento } from '../../types'
+import JanelaBaixa from './JanelaBaixa'
 
 function LotesListar() {
     const [lotes, setLotes] = useState<Lote[]>([])
     const [medicamentos, setMedicamentos] = useState<Medicamento[]>([])
     const [editando, setEditando] = useState<Lote | null>(null)
+    const [baixando, setBaixando] = useState<Lote | null>(null)
     const [carregando, setCarregando] = useState(true)
     const [erro, setErro] = useState<string | null>(null)
 
@@ -102,7 +104,9 @@ function LotesListar() {
                                 </span>{' '}
                                 <span className="text-slate-500">{lote.medicamento?.dosagem}</span>
                             </Celula>
-                            <Celula label="Lote">{lote.numero_lote}</Celula>
+                            <Celula label="Lote">
+                                <span className="md:whitespace-nowrap">{lote.numero_lote}</span>
+                            </Celula>
                             <Celula label="Quantidade">{lote.quantidade}</Celula>
                             <Celula label="Recebido">{formatDate(lote.data_recebimento)}</Celula>
                             <Celula label="Validade">{formatDate(lote.data_validade)}</Celula>
@@ -110,6 +114,13 @@ function LotesListar() {
                                 <Situacao lote={lote} />
                             </Celula>
                             <Acoes>
+                                <Botao
+                                    variante="discreto"
+                                    disabled={!lote.quantidade}
+                                    onClick={() => setBaixando(lote)}
+                                >
+                                    Dar baixa
+                                </Botao>
                                 <Botao variante="discreto" onClick={() => abrir(lote)}>
                                     Editar
                                 </Botao>
@@ -122,6 +133,20 @@ function LotesListar() {
                 </Tabela>
             ) : (
                 !erro && <Vazio texto="Nenhum lote cadastrado ainda." />
+            )}
+
+            {baixando && (
+                <JanelaBaixa
+                    lote={baixando}
+                    lotes={lotes}
+                    aoFechar={() => setBaixando(null)}
+                    aoSalvar={(atualizado) => {
+                        setLotes((atual) =>
+                            atual.map((l) => (l.id === atualizado.id ? atualizado : l)),
+                        )
+                        setBaixando(null)
+                    }}
+                />
             )}
 
             {editando && (

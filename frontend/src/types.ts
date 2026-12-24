@@ -23,3 +23,13 @@ export interface Lote {
     medicamento_id: number | null
     medicamento?: Medicamento | null
 }
+
+export interface Movimentacao {
+    id: number
+    tipo: 'venda' | 'perda' | 'descarte' | 'ajuste'
+    variacao: number // negativa = saiu do estoque
+    saldo: number
+    observacao: string | null
+    criado_em: string
+    lote: Lote
+}
