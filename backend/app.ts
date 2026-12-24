@@ -3,6 +3,7 @@ import express from 'express'
 import medicamentosRouter from './routes/medicamentos'
 import laboratoriosRouter from './routes/laboratorios'
 import lotesRouter from './routes/lotes'
+import movimentacoesRouter from './routes/movimentacoes'
 import { authRouter, autenticar } from './auth'
 import { errorHandler } from './http'
 
@@ -25,5 +26,6 @@ app.use('/auth', authRouter)
 app.use('/medicamentos', autenticar, medicamentosRouter)
 app.use('/laboratorios', autenticar, laboratoriosRouter)
 app.use('/lotes', autenticar, lotesRouter)
+app.use('/movimentacoes', autenticar, movimentacoesRouter)
 
 app.use(errorHandler)

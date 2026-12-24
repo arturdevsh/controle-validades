@@ -35,6 +35,28 @@ model lote {
   medicamento_id   Int?
   alerta           alerta[]
   medicamento      medicamento? @relation(fields: [medicamento_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  movimentacao     movimentacao[]
+}
+
+// Histórico: uma linha para cada mudança na quantidade de um lote. Nunca é editada.
+model movimentacao {
+  id         Int               @id @default(autoincrement())
+  tipo       tipo_movimentacao
+  variacao   Int // negativa quando sai do estoque, positiva quando entra
+  saldo      Int // quantidade do lote logo depois desta movimentação
+  observacao String?           @db.VarChar(200)
+  criado_em  DateTime          @default(now())
+  lote_id    Int
+  lote       lote              @relation(fields: [lote_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([lote_id])
+}
+
+enum tipo_movimentacao {
+  venda
+  perda
+  descarte
+  ajuste // correção da quantidade na edição do lote
 }
 
 model medicamento {

@@ -6,7 +6,7 @@ import { prisma } from '../db'
 // RESTART IDENTITY zera os ids; CASCADE apaga também o que depende das tabelas.
 export async function limparBanco() {
     await prisma.$executeRawUnsafe(
-        'TRUNCATE alerta, lote, medicamento, laboratorio, usuario RESTART IDENTITY CASCADE',
+        'TRUNCATE movimentacao, alerta, lote, medicamento, laboratorio, usuario RESTART IDENTITY CASCADE',
     )
 }
 

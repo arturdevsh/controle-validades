@@ -11,6 +11,9 @@ function emDias(n: number): Date {
     return new Date(hoje + n * DIA_MS)
 }
 
+// Para datas com hora: 15h UTC é meio-dia em Brasília. Meia-noite UTC apareceria no dia anterior.
+const aoMeioDia = (n: number) => new Date(emDias(n).getTime() + 15 * 60 * 60 * 1000)
+
 // Cria um usuário de demonstração NOVO a cada clique, já com dados de exemplo.
 // Cada visitante (ex.: um recrutador) ganha a própria conta: um não bagunça os dados do outro.
 // As datas são relativas a hoje, então o dashboard sempre mostra vencidos e "vence em X dias".
@@ -50,7 +53,7 @@ export async function criarContaDemo() {
             [dipirona.id, 'DIP-2415', 100, 30, 240],
             [amoxicilina.id, 'AMX-1302', 30, 20, 365],
         ]
-        await tx.lote.createMany({
+        const criados = await tx.lote.createManyAndReturn({
             data: lotes.map(([medicamento_id, numero_lote, quantidade, recebido, vence]) => ({
                 medicamento_id,
                 numero_lote,
@@ -58,6 +61,16 @@ export async function criarContaDemo() {
                 data_recebimento: emDias(-recebido),
                 data_validade: emDias(vence),
             })),
+        })
+        const idDoLote = (numero: string) => criados.find((l) => l.numero_lote === numero)!.id
+
+        // Histórico de exemplo. O último saldo de cada lote bate com a quantidade acima.
+        await tx.movimentacao.createMany({
+            data: [
+                { lote_id: idDoLote('AMX-1187'), tipo: 'venda', variacao: -6, saldo: 14, criado_em: aoMeioDia(-4) },
+                { lote_id: idDoLote('IBU-0420'), tipo: 'perda', variacao: -3, saldo: 25, observacao: 'Caixa molhada', criado_em: aoMeioDia(-3) },
+                { lote_id: idDoLote('AMX-1187'), tipo: 'venda', variacao: -2, saldo: 12, criado_em: aoMeioDia(-1) },
+            ],
         })
 
         return usuario

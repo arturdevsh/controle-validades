@@ -47,3 +47,8 @@ export function situacaoDoLote(lote: Lote): {
 function plural(dias: number): string {
     return dias === 1 ? '1 dia' : `${dias} dias`
 }
+
+// Para momentos com hora (criado_em). Aqui NÃO usamos UTC: queremos a hora do relógio da pessoa.
+export function formatDateTime(value: string): string {
+    return new Date(value).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+}

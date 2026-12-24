@@ -42,10 +42,10 @@ export function Cartao({ className = '', ...props }: ComponentProps<'div'>) {
 }
 
 const VARIANTES = {
-    primario: 'bg-marca-700 text-white hover:bg-marca-800',
-    secundario: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50',
-    discreto: 'text-marca-700 hover:bg-marca-50',
-    perigo: 'text-red-700 hover:bg-red-50',
+    primario: 'px-4 bg-marca-700 text-white hover:bg-marca-800',
+    secundario: 'px-4 border border-slate-300 bg-white text-slate-700 hover:bg-slate-50',
+    discreto: 'px-2 text-marca-700 hover:bg-marca-50',
+    perigo: 'px-2 text-red-700 hover:bg-red-50',
 }
 
 // ComponentProps<'button'> faz o Botao aceitar tudo que um <button> aceita (onClick, disabled...)
@@ -58,7 +58,7 @@ export function Botao({
     return (
         <button
             type={type}
-            className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50 ${VARIANTES[variante]} ${className}`}
+            className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold whitespace-nowrap transition-colors disabled:opacity-50 ${VARIANTES[variante]} ${className}`}
             {...props}
         />
     )
@@ -86,22 +86,25 @@ export function Selecao(props: ComponentProps<'select'>) {
 }
 
 // Com espaço é uma tabela normal. Sem espaço (celular, tablet) cada linha vira um bloco e
-// cada <Celula> mostra o nome da coluna ao lado do valor. "@container" + "@4xl:" olham a
-// largura da própria tabela (896px), não a da tela: o menu lateral também ocupa espaço.
+// cada <Celula> mostra o nome da coluna ao lado do valor. "@container" + "@min-[60rem]:" olham a
+// largura da própria tabela (960px), não a da tela: o menu lateral também ocupa espaço.
 export function Tabela({ colunas, children }: { colunas: string[]; children: ReactNode }) {
     return (
         <Cartao className="@container overflow-hidden">
-            <table className="block w-full text-left text-sm @4xl:table">
-                <thead className="hidden bg-slate-50 text-slate-600 @4xl:table-header-group">
+            <table className="block w-full text-left text-sm @min-[60rem]:table">
+                <thead className="hidden bg-slate-50 text-slate-600 @min-[60rem]:table-header-group">
                     <tr>
                         {colunas.map((c) => (
-                            <th key={c} className="px-4 py-3 font-semibold last:text-right">
+                            <th
+                                key={c}
+                                className={`px-4 py-3 font-semibold ${c === 'Ações' ? 'text-right' : ''}`}
+                            >
                                 {c}
                             </th>
                         ))}
                     </tr>
                 </thead>
-                <tbody className="block divide-y divide-slate-200 @4xl:table-row-group">
+                <tbody className="block divide-y divide-slate-200 @min-[60rem]:table-row-group">
                     {children}
                 </tbody>
             </table>
@@ -110,13 +113,13 @@ export function Tabela({ colunas, children }: { colunas: string[]; children: Rea
 }
 
 export function Linha({ children }: { children: ReactNode }) {
-    return <tr className="block px-4 py-3 @lg:grid @lg:grid-cols-2 @lg:gap-x-10 @4xl:table-row @4xl:p-0 @4xl:hover:bg-slate-50">{children}</tr>
+    return <tr className="block px-4 py-3 @lg:grid @lg:grid-cols-2 @lg:gap-x-10 @min-[60rem]:table-row @min-[60rem]:p-0 @min-[60rem]:hover:bg-slate-50">{children}</tr>
 }
 
 export function Celula({ label, children }: { label: string; children: ReactNode }) {
     return (
-        <td className="flex items-center justify-between gap-4 py-1 text-right @4xl:table-cell @4xl:px-4 @4xl:py-3 @4xl:text-left">
-            <span className="text-slate-500 @4xl:hidden">{label}</span>
+        <td className="flex items-center justify-between gap-4 py-1 text-right @min-[60rem]:table-cell @min-[60rem]:px-4 @min-[60rem]:py-3 @min-[60rem]:text-left">
+            <span className="text-slate-500 @min-[60rem]:hidden">{label}</span>
             <span>{children}</span>
         </td>
     )
@@ -124,7 +127,7 @@ export function Celula({ label, children }: { label: string; children: ReactNode
 
 export function Acoes({ children }: { children: ReactNode }) {
     return (
-        <td className="block pt-2 @lg:col-span-2 @4xl:table-cell @4xl:px-4 @4xl:py-2">
+        <td className="block pt-2 @lg:col-span-2 @min-[60rem]:table-cell @min-[60rem]:px-4 @min-[60rem]:py-2">
             <div className="flex justify-end gap-1">{children}</div>
         </td>
     )
@@ -213,7 +216,7 @@ export function LinkBotao({ to, children }: { to: string; children: ReactNode })
     return (
         <Link
             to={to}
-            className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${VARIANTES.primario}`}
+            className={`inline-flex min-h-10 items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold transition-colors ${VARIANTES.primario}`}
         >
             {children}
         </Link>

@@ -36,7 +36,8 @@ export function requireString(value: unknown, campo: string, max = 100): string 
 export function optionalInt(value: unknown, campo: string): number | undefined {
     if (value === undefined || value === null || value === '') return undefined
     const n = Number(value)
-    if (!Number.isInteger(n) || n < 0) throw new HttpError(400, `${campo} inválido`)
+    // 2147483647 é o maior valor que cabe numa coluna INTEGER do Postgres
+    if (!Number.isInteger(n) || n < 0 || n > 2147483647) throw new HttpError(400, `${campo} inválido`)
     return n
 }
 
